@@ -861,7 +861,8 @@ LISTEN('pointerdown',function(e){var box=e.target.closest&&e.target.closest('.re
 function endHold(){clearTimeout(holdT);holdT=null;if(held){held=false;swallow=true;resumeStory(DOC.querySelector('.recap'));setTimeout(function(){swallow=false;},350);}}
 LISTEN('pointerup',endHold);LISTEN('pointercancel',endHold);
 function sched(ms,fn){S.tFn=fn;S.tLeft=ms;S.tStart=Date.now();S.rt=setTimeout(fn,ms);}
-function render(keep){if(!DOC)return;closePop();clearTimeout(S.rt);S.paused=false;S.tFn=null;S.fin=false;var y=window.scrollY,v=S.view;DOC.getElementById('app').innerHTML=v==='session'?vSession():v==='lift'?vLift():v==='deck'?vDeck():v==='quiz'?vQuiz():v==='wrap'?vWrap():v==='recap'?vRecap():v==='pre'?vPre():v==='lifts'?vLifts():v==='phase'?vPhase():v==='body'?vBody():vHome();if(keep)window.scrollTo(0,y);else window.scrollTo(0,0);
+function vStart(){return fStrap('NO PLAN YET','','TRAINING')+fNav('home')+'<h1 class="mast xl">Phase 1</h1><p class="mstand">About three minutes of taps. Your answers build the split, every lift and the reason for each.</p><button class="mbar" data-act="fqfirst"><span>Build Phase 1</span><span aria-hidden="true">→</span></button><p class="mstand" style="margin-top:14px">Weigh-ins work now, in Body.</p>';}
+function render(keep){if(!DOC)return;closePop();clearTimeout(S.rt);S.paused=false;S.tFn=null;S.fin=false;var y=window.scrollY,v=S.view;DOC.getElementById('app').innerHTML=(!S.prog&&v!=='body')?vStart():v==='session'?vSession():v==='lift'?vLift():v==='deck'?vDeck():v==='quiz'?vQuiz():v==='wrap'?vWrap():v==='recap'?vRecap():v==='pre'?vPre():v==='lifts'?vLifts():v==='phase'?vPhase():v==='body'?vBody():vHome();if(keep)window.scrollTo(0,y);else window.scrollTo(0,0);
   if(v==='session'){var cc=DOC.querySelector('.chip.on');if(cc&&cc.scrollIntoView)cc.scrollIntoView({inline:'center',block:'nearest'});}
   if(v==='deck'){countUp();var D=S.deck,dc=D.cards[D.step];if(D.step<D.cards.length-1)sched(dc.dur||D.dur,function(){D.step++;render();});else if(D.then)sched(dc.dur||D.dur,D.then);}
   if(v==='recap'){countUp();if(S.rstep<3)sched(4200,function(){S.rstep++;render();});}}
@@ -893,6 +894,7 @@ LISTEN('click',function(e){if(swallow){swallow=false;return;}var b=e.target.clos
   if(a==='dnext'&&S.deck.name==='build'&&!S.fin){var bx=b.closest('.recap'),nf=S.tFn,pb=bx&&bx.querySelector('.rpause');S.fin=true;clearTimeout(S.rt);S.paused=false;if(bx){bx.classList.remove('paused');bx.classList.add('fin');}if(pb){pb.textContent='❚❚ Pause';pb.setAttribute('aria-label','Pause');}if(nf)sched(3000,nf);return;}
   if(a==='dnext'){if(S.deck.step<S.deck.cards.length-1){S.deck.step++;render();}else if(S.deck.then)S.deck.then();return;}
   if(a==='dskip'){if(S.deck.then)S.deck.then();else{S.deck.step=S.deck.cards.length-1;render();}return;}
+  if(a==='fqfirst'){if(window.FQ)window.FQ.open({first:true});return;}
   if(a==='fqopen'){if(window.FQ)window.FQ.open();return;}
   if(a==='quiz'){S.q=S.q||newQ();S.view='quiz';render();return;}
   if(a==='q'){var qk=b.getAttribute('data-k'),qv=b.getAttribute('data-v'),qa=S.q[qk];if(Array.isArray(qa)){var qi=qa.indexOf(qv),qd=QS.filter(function(x){return x.k===qk;})[0];if(qi>=0)qa.splice(qi,1);else{qa.push(qv);if(qd&&qd.max&&qa.length>qd.max)qa.shift();}}else S.q[qk]=qv;render(true);return;}
@@ -975,6 +977,7 @@ function setDb(db){FDB=db;if(!db)return;db.doc('fitness/main').get().then(functi
 function today(){syncWeek();var ti=todayIdx(),tp=PROG.filter(function(p){return WEEKDAYS.indexOf(p.day)===ti;})[0],nx=pickNext(S.week);
   var last=null;for(var w2=S.week;w2>=1&&!last;w2--)for(var j2=PROG.length-1;j2>=0&&!last;j2--){if(isDone(w2,PROG[j2].id)){var d0=new Date(S.start+'T00:00:00');d0.setDate(d0.getDate()+(w2-1)*7+WEEKDAYS.indexOf(PROG[j2].day));last={name:PROG[j2].name,date:d0.getFullYear()+'-'+pad2(d0.getMonth()+1)+'-'+pad2(d0.getDate())};}}
   var ph=phaseOf(S.week),bw=null;for(var k=S.week;k>=1&&bw===null;k--){var a=(S.weigh[k]||[]).filter(function(x){return x>0;});if(a.length)bw=a.reduce(function(p,q){return p+q;},0)/a.length;}
+  if(!S.prog)return{noPlan:true,today:null,next:null,doneThisWeek:0,week:S.week,phase:0,pweek:0,plen:0,bw:bw,sessions:0,last:null};
   return{today:tp?{name:tp.name,purpose:tp.purpose,mins:tp.mins,done:isDone(S.week,tp.id)}:null,next:nx?{name:nx.p.name,day:nx.p.day,kind:nx.k}:null,doneThisWeek:doneCount(S.week),week:S.week,phase:ph.n,pweek:S.week-ph.from+1,plen:ph.to-ph.from+1,bw:bw,sessions:PROG.length,last:last};}
 window.FitWeighs=function(){var o=[],t=new Date(),mon=new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+6)%7));function ds(k){var d=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+(k-S.week)*7);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}for(var k=1;k<=S.week;k++){var a=(S.weigh[k]||[]).filter(function(x){return x>0;});o.push({w:k,start:ds(k),n:a.length,avg:a.length?a.reduce(function(p,c){return p+c;},0)/a.length:null});}return o;};
 function startPlan(prog,meta,first){prog.forEach(function(d){d.items.forEach(function(it){FQN[it.id]=it.name;});});
@@ -1241,7 +1244,7 @@ function vToday(){var d=sel,t=iso(new Date()),ev=eventsOn(d),now=new Date(),hm=p
   h+=brf('data-act="go" data-to="calendar"','WORK',wk?esc(wk.start||'On'):'Off',wk?(wk.end?'Until '+esc(wk.end):esc(wk.title)):(ev.length?ev.length+' booked':'Nothing booked'));
   h+=brf('data-act="go" data-to="food"','EAT',lk>0?fnum(lk):'Done',lk>0?'kcal left'+(nm?'. '+esc(nm.name)+' next':''):'Target hit');
   h+=brf('data-act="sleep" data-d="'+d+'"','SLEEP',hasSleep(f)?esc(f.sleep)+' h':'—',hasSleep(f)?((window.slIn===d?'From your phone. ':'')+(+f.sleep<7?'Under seven':'Last night')):'Tap to log');
-  if(ft)h+=brf('data-act="go" data-to="training"','TRAIN',ft.today&&!ft.today.done&&isT?'Today':ft.doneThisWeek+' / '+ft.sessions,ft.bw?ft.bw.toFixed(1)+' kg · phase '+ft.phase+', week '+ft.pweek:'This week');
+  if(ft&&ft.noPlan)h+=brf('data-act="go" data-to="training"','TRAIN','Start','Build Phase 1');else if(ft)h+=brf('data-act="go" data-to="training"','TRAIN',ft.today&&!ft.today.done&&isT?'Today':ft.doneThisWeek+' / '+ft.sessions,ft.bw?ft.bw.toFixed(1)+' kg · phase '+ft.phase+', week '+ft.pweek:'This week');
   h+=brf('data-act="go" data-to="todo"','TO DO',String(td.length),td.length?esc(td[0].title)+(td.length>1?' and '+(td.length-1)+' more':''):'Nothing due');
   return h+'</div></div>';}
 function parseSleep(x){x=String(x==null?'':x).trim().toLowerCase().replace(',','.');if(!x)return null;var m,h=null;
@@ -1290,7 +1293,7 @@ function vToday(){var d=sel,t=iso(new Date()),isT=d===t,now=new Date(),hm=pad(no
   else if(isT&&nm){h+='<span class="k">NEXT · EAT</span><span class="hl">'+esc(nm.name)+'</span><span class="st">'+fnum(nm.protein)+' g protein</span><span class="bn">'+fnum(nm.kcal)+'</span><span class="bc">kcal. '+(sh&&sh.start&&sh.start>hm?'Eat it before work at '+esc(sh.start)+'.':'Log it when it’s down.')+'</span><button class="mbar" data-act="go" data-to="food"><span>Open Food</span><span aria-hidden="true">→</span></button>';}
   else{h+='<span class="k">'+(isT?'NOTHING NEXT':'THIS DAY')+'</span><span class="hl">'+(isT?'Done for today':ft&&ft.today?'Train':'Rest')+'</span><span class="st">'+(isT?'Training, food and sleep are all logged.':'Use the days above to look ahead.')+'</span>';}
   h+='</div><div class="side"><span class="k">'+(isT?'TODAY':DAYS[pd(d).getDay()].slice(0,3).toUpperCase())+'</span>';
-  if(ft)h+=brf('data-act="go" data-to="training"','TRAIN',ft.today&&!ft.today.done&&isT?'Today':ft.doneThisWeek+' / '+ft.sessions,ft.bw?ft.bw.toFixed(1)+' kg · phase '+ft.phase+', week '+ft.pweek:'This week');
+  if(ft&&ft.noPlan)h+=brf('data-act="go" data-to="training"','TRAIN','Start','Build Phase 1');else if(ft)h+=brf('data-act="go" data-to="training"','TRAIN',ft.today&&!ft.today.done&&isT?'Today':ft.doneThisWeek+' / '+ft.sessions,ft.bw?ft.bw.toFixed(1)+' kg · phase '+ft.phase+', week '+ft.pweek:'This week');
   h+=brf('data-act="go" data-to="food"','EAT',lk>0?fnum(lk):'Done',lk>0?'kcal left'+(nm?'. '+esc(nm.name)+' next':''):'Target hit');
   h+=brf('data-act="go" data-to="sleep"','SLEEP',hasSleep(f)?esc(f.sleep)+' h':'—',hasSleep(f)?(+f.sleep<7?'Under seven':'Last night'):'Tap to log');
   return h+'</div></div><div class="tset"><button data-act="go" data-to="more">Settings</button></div>';}
