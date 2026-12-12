@@ -1,11 +1,11 @@
 {
- "name": "My Day",
- "short_name": "My Day",
+ "name": "Phase",
+ "short_name": "Phase",
  "start_url": "./#today",
  "scope": "./",
  "display": "standalone",
- "background_color": "#0E0F11",
- "theme_color": "#0E0F11",
+ "background_color": "#F2F1EC",
+ "theme_color": "#F2F1EC",
  "icons": [
   {
    "src": "icon-192.png",
