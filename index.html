@@ -567,6 +567,7 @@ nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;st
 #pr{background:#00A36C;color:#141414}
 #pr h1{font-family:Sora,system-ui,sans-serif;font-weight:800;text-transform:none;letter-spacing:-4px}
 #pr .ln{background:#141414}
+#intro .tap{position:absolute;left:0;right:0;bottom:calc(34px + env(safe-area-inset-bottom,0px));text-align:center;font:600 13px Sora,system-ui,sans-serif;color:#5E5E59}
 .bknag{display:flex;justify-content:space-between;align-items:center;width:100%;margin:10px 0 4px;padding:12px 14px;border:1px solid #F5A524;background:#221A0B;color:var(--text);text-align:left;border-radius:0}.bknag b{display:block;font-size:12px;font-weight:700;letter-spacing:2px;color:#F5A524}.bknag span{font-size:14px}.bknag i{font-style:normal;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:20px;text-transform:uppercase}
 #sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:5}
 #sheet.open{display:flex}
@@ -1883,8 +1884,16 @@ window.PlayIntro=async function(){if(document.getElementById('intro'))return;var
     d.innerHTML='<button class="sk" data-ia="skip">Skip</button><div class="bt ros">'+[['Fitness','Your split, built from your answers.'],['Food','Eat to your number, logged in taps.'],['Sleep','The hours, and what they cost you.']].map(function(r){return'<div class="ro"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>';}).join('')+'</div>';
     var R=d.querySelectorAll('.ro');for(var i=0;i<R.length;i++){fxA(R[i],[{opacity:0,transform:'translateX(60px)'},{opacity:1,transform:'none'}],{duration:500});await fxW(380);}
     await fxW(1500);if(!live())return;await fxA(d.querySelector('.bt'),[{opacity:1},{opacity:0}],{duration:280});if(!live())return;INTRO=null;introCard(d);}catch(e){}};
+window.Splash=function(){if(document.getElementById('intro'))return;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var d=document.createElement('div'),tok={};INTRO=tok;d.id='intro';d.setAttribute('role','dialog');d.setAttribute('aria-label','Phase');document.body.appendChild(d);
+  d.addEventListener('click',function(){introClose();});function live(){return INTRO===tok;}
+  d.innerHTML='<div class="bt"><div class="wm"><div class="lg"><i></i><i></i><i></i></div><div class="nm">Phase<b>.</b></div></div></div><div class="tap">Tap to skip</div>';
+  (async function(){try{var lg=d.querySelector('.lg'),BR=lg.querySelectorAll('i'),nm=d.querySelector('.nm');
+    for(var bi=0;bi<3;bi++)fxA(BR[bi],[{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:480,delay:60+bi*120,easing:'cubic-bezier(.2,1.5,.4,1)'});
+    await fxW(850);if(!live())return;fxA(lg,[{transform:'none'},{transform:'translate(-87px,-14px) scale(.55)'}],{duration:480});await fxW(260);if(!live())return;
+    await fxA(nm,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:440});await fxW(650);if(!live())return;introClose();}catch(e){}})();};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-to="intro"]');if(!b)return;e.stopPropagation();e.preventDefault();window.PlayIntro();},true);
-setTimeout(function(){try{if(!localStorage.getItem('md-intro-v1')){localStorage.setItem('md-intro-v1','1');window.PlayIntro();}}catch(e){}},500);
+setTimeout(function(){try{if(!localStorage.getItem('md-intro-v1')){localStorage.setItem('md-intro-v1','1');window.PlayIntro();}else window.Splash();}catch(e){}},0);
 function vCalendar(){var h=header('Calendar',nice(monday(sel))+' – '+nice(addDays(monday(sel),6)));
   h+='<div class="wnav"><button data-act="week" data-n="-7">‹ Earlier</button><button data-act="todayJump">Today</button><button data-act="week" data-n="7">Later ›</button></div>'+weekStrip();
   var ev=eventsOn(sel);h+='<h2>'+DAYS[pd(sel).getDay()]+' '+nice(sel)+'</h2><div class="list">'+(ev.length?ev.map(evRow).join(''):'<div class="empty">Nothing booked.</div>')+'</div>';
@@ -2677,11 +2686,11 @@ window.FQ={real:true,open:function(o){FIRST=!!(o&&o.first);if(!HOST){HOST=docume
 })();</script>
 <script>
 /* Morning sleep prompt: once a day, if last night isn't logged */
-setTimeout(function(){try{var n=new Date(),t=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
+setTimeout(function ask(tries){tries=tries||0;if(document.getElementById('intro')){if(tries<60)setTimeout(function(){ask(tries+1);},500);return;}try{var n=new Date(),t=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
   if(n.getHours()<5||!window.mdSleep||window.mdSleep().last!==null)return;
-  if(localStorage.getItem('md-sleepask')===t||document.getElementById('intro'))return;
+  if(localStorage.getItem('md-sleepask')===t)return;
   var fq=document.getElementById('fqhost');if(fq&&fq.style.display!=='none'&&fq.offsetParent)return;
-  localStorage.setItem('md-sleepask',t);window.mdSleepLog();}catch(e){}},1200);
+  localStorage.setItem('md-sleepask',t);window.mdSleepLog();}catch(e){}},400,0);
 </script>
 </body>
 </html>
