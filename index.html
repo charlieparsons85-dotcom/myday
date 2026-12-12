@@ -1887,7 +1887,7 @@ window.PlayIntro=async function(){if(document.getElementById('intro'))return;var
 window.Splash=function(){if(document.getElementById('intro'))return;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   var d=document.createElement('div'),tok={};INTRO=tok;d.id='intro';d.setAttribute('role','dialog');d.setAttribute('aria-label','Phase');document.body.appendChild(d);
   d.addEventListener('click',function(){introClose();});function live(){return INTRO===tok;}
-  d.innerHTML='<div class="bt"><div class="wm"><div class="lg"><i></i><i></i><i></i></div><div class="nm">Phase<b>.</b></div></div></div><div class="tap">Tap to skip</div>';
+  d.innerHTML='<div class="bt"><div class="wm"><div class="lg"><i></i><i></i><i></i></div><div class="nm">Phase<b>.</b></div></div></div>';
   (async function(){try{var lg=d.querySelector('.lg'),BR=lg.querySelectorAll('i'),nm=d.querySelector('.nm');
     for(var bi=0;bi<3;bi++)fxA(BR[bi],[{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:480,delay:60+bi*120,easing:'cubic-bezier(.2,1.5,.4,1)'});
     await fxW(850);if(!live())return;fxA(lg,[{transform:'none'},{transform:'translate(-87px,-14px) scale(.55)'}],{duration:480});await fxW(260);if(!live())return;
