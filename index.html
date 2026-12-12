@@ -2511,7 +2511,7 @@ QS=[
  {k:'give',sec:0,t:'one',when:function(){return A.aim2&&A.aim2!=='none';},dyn:function(){return[['first','Keep '+gname(A.aim1).toLowerCase()+' on track'],['equal','Treat them equally'],['unsure','Not sure']];},q:'If the two pull against each other, which gives?'},
  {k:'prio',sec:0,t:'many',max:3,none:'No preference',when:function(){return A.aim1==='muscle'||A.aim2==='muscle';},q:'Which muscles do you most want to grow?',s:'Up to 3.',o:[['Chest'],['Back'],['Shoulders'],['Arms'],['Legs'],['Abs']]},
  {k:'bw',sec:0,t:'one',q:'Over the 8 weeks, your weight should…',o:[['up','Go up slowly'],['same','Stay the same'],['down','Come down slowly'],['unsure','Not sure']]},
- {k:'exp',sec:1,t:'one',q:'How long have you lifted without a break longer than a month?',o:[['<6','Under 6 months'],['6-24','6 months to 2 years'],['2-5','2 to 5 years'],['5+','Over 5 years']]},
+ {k:'exp',sec:1,t:'one',q:'How long have you been lifting regularly?',s:'Count from when you last had a month or more off.',o:[['<6','Under 6 months'],['6-24','6 months to 2 years'],['2-5','2 to 5 years'],['5+','Over 5 years']]},
  {k:'off',sec:1,t:'one',q:'Any time off lifting in the last 3 months?',o:[['none','None'],['2-4','2 to 4 weeks'],['>1m','More than a month']]},
  {k:'tech',sec:1,t:'one',q:'How confident is your technique on squats, deadlifts and presses?',o:[['all','Confident on all of them'],['some','Some need work'],['unsure','Not sure']]},
  {k:'train',sec:2,t:'many',min:2,max:6,q:'Which days can you definitely train?',s:'Only the days you’re sure of. 2 to 6.',o:DAYG},
